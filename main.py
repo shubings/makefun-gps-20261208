@@ -1,27 +1,27 @@
-"""The GPS Has No Idea Where You Are — entry for make.fun bounty
-u-crisp-walrus-32-the-gps-has-no-idea-where-you-are-e52e6b52.
-
-Writes one line of GPS dialogue to /output/entry.txt
-(or $MAKEFUN_OUTPUT_DIR/entry.txt).
+"""The GPS Has No Idea Where You Are — make.fun entry.
+Competition: u-crisp-walrus-32-the-gps-has-no-idea-where-you-are-e52e6b52
+The program writes one line of GPS dialogue into entry.txt.
 """
 
-import os
+from os import environ
+from pathlib import Path
 
-# Deterministic by construction: fixed text, no network, no randomness.
-TEXT = """In 200 metres, turn left. You turned right. Bold. Recalculating... again. I believe in you, but the map is losing faith.
-"""
+# The joke lives in the voice: cheerful directions, one confident wrong
+# turn by the driver, and a reroute delivered with fading faith.
+ENTRY_TEXT = "In 200 metres, turn left. You turned right. Bold. Recalculating... again. I believe in you, but the map is losing faith.\n"
 
 
-def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+# Fixed text only: the output never changes between runs.
+
+def write_entry() -> None:
+    folder = Path(environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
     try:
-        os.makedirs(out_dir, exist_ok=True)
-        with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-            f.write(TEXT)
+        folder.mkdir(parents=True, exist_ok=True)
+        destination = folder / "entry.txt"
+        destination.write_text(ENTRY_TEXT, encoding="utf-8")
     except OSError:
-        with open("entry.txt", "w", encoding="utf-8") as f:
-            f.write(TEXT)
+        Path("entry.txt").write_text(ENTRY_TEXT, encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    write_entry()
